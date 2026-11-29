@@ -25,3 +25,4 @@
 | 8 | 2026-11-27 | 04 Limited Sazabys（CDJ予習） | CAVU | https://music.apple.com/jp/album/cavu/977103835 |
 | 9 | 2026-11-28 | SiM（CDJ予習） | PLAYDEAD | https://music.apple.com/jp/album/playdead/1695845970 |
 | 10 | 2026-11-29 | HEY-SMITH（CDJ予習） | STOP THE WAR | https://music.apple.com/jp/album/stop-the-war/1105833042 |
+| 11 | 2026-11-30 | 9mm Parabellum Bullet（CDJ予習） | Termination | https://music.apple.com/jp/album/termination/720550943 |

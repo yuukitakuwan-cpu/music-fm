@@ -50,6 +50,31 @@ def synth_line(text, speaker, speed, pitch, intonation, pause_scale):
     return api("/synthesis", {"speaker": speaker}, q)
 
 
+def load_user_dict():
+    """reading_dict.tsv の単語を VOICEVOX のユーザー辞書に登録（読み間違い対策、冪等）"""
+    path = os.path.join(ROOT, "reading_dict.tsv")
+    if not os.path.exists(path):
+        return
+    try:
+        with _opener.open(HOST + "/user_dict", timeout=30) as r:
+            existing = {w["surface"] for w in json.load(r).values()}
+    except Exception:
+        existing = set()
+    for line in open(path, encoding="utf-8"):
+        if not line.strip() or line.startswith("#"):
+            continue
+        surface, pron, accent = line.rstrip("\n").split("\t")[:3]
+        # VOICEVOX は surface を全角で保持する
+        import unicodedata
+        if unicodedata.normalize("NFKC", surface) in {unicodedata.normalize("NFKC", e) for e in existing}:
+            continue
+        try:
+            api("/user_dict_word", {"surface": surface, "pronunciation": pron,
+                                    "accent_type": int(accent), "word_type": "PROPER_NOUN"})
+        except Exception as e:
+            print(f"[tts] dict add failed: {surface}: {e}", file=sys.stderr)
+
+
 def silence(sec):
     return b"\x00\x00" * int(RATE * sec)
 
@@ -92,6 +117,7 @@ def main():
     ap.add_argument("--bitrate", default="96k")
     a = ap.parse_args()
 
+    load_user_dict()
     lines = open(a.script, encoding="utf-8").read().splitlines()
     pcm = bytearray()
     jingle = None

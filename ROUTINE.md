@@ -52,6 +52,7 @@ Hump Back、DJ TATSUKI、Green Day など。SHANK「Set the fire」がめちゃ�
 - 書式: 1行=1発話、空行=間、`#`行はコメント、`[jingle]` でチャイム。
 - 読み間違いしやすい英語のバンド名・曲名は**カタカナで**書く（例: ノーザン・ナインティーン）。
   数字も読ませたい形で書く（例: 二千十年、十一曲）。
+- 何度書き方を変えても読みがおかしい固有名詞は `reading_dict.tsv`（表記・読み・アクセント位置）に追記する。tts.py が毎回エンジンのユーザー辞書に登録する。
 - 読みの確認（任意）: `curl -s -X POST "http://127.0.0.1:50021/audio_query?speaker=8" --get --data-urlencode "text=..." | python3 -c "import json,sys;print(json.load(sys.stdin)['kana'])"`
 
 ## 3. 説明文を書く → `transcripts/NNN.desc.txt`

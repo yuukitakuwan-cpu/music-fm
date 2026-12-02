@@ -28,3 +28,4 @@
 | 11 | 2026-11-30 | 9mm Parabellum Bullet（CDJ予習） | Termination | https://music.apple.com/jp/album/termination/720550943 |
 | 12 | 2026-12-01 | サバシスター（CDJ予習） | たかがパンクロック!（Just Punk Rock!） | https://music.apple.com/jp/album/just-punk-rock/1840319927 |
 | 13 | 2026-12-02 | 花冷え。（CDJ予習） | 乙女改革 | https://music.apple.com/jp/album/%E4%B9%99%E5%A5%B3%E6%94%B9%E9%9D%A9/1547054533 |
+| 14 | 2026-12-03 | Hump Back（CDJ予習） | 人間なのさ | https://music.apple.com/jp/album/ningen-nanosa/1471096866 |

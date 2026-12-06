@@ -32,3 +32,4 @@
 | 15 | 2026-12-04 | TK from 凛として時雨（CDJ予習） | Fantastic Magic | https://music.apple.com/jp/album/fantastic-magic/1538098092 |
 | 16 | 2026-12-05 | Kroi（CDJ予習） | LENS | https://music.apple.com/jp/album/lens/1567376743 |
 | 17 | 2026-12-06 | Dizzy Sunfist（CDJ予習） | Dizzy Beats | https://music.apple.com/jp/album/dizzy-beats/1870487406 |
+| 18 | 2026-12-07 | My Hair is Bad（CDJ予習） | angels | https://music.apple.com/jp/album/angels/1615671294 |

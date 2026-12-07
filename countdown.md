@@ -35,7 +35,7 @@
 | 16 済 | 12/5 | 31日 | Kroi『LENS』 | 好きなバンド。グルーヴ枠 |
 | 17 済 | 12/6 | 29日 | Dizzy Sunfist『Dizzy Beats』 | 女性ボーカルのメロコア |
 | 18 済 | 12/7 | 31日 | My Hair is Bad『angels』 | 感情むき出しのボーカルと物語性 |
-| 19 | 12/8 | 29日 | マキシマム ザ ホルモン | 好きなバンド |
+| 19 済 | 12/8 | 29日 | MAN WITH A MISSION『The World's On Fire』（ホルモンはApple Music日本にアルバムなしのため変更） | 激しさとメロディ |
 | 20 | 12/9 | 31日 | 10-FEET | 好きなバンドで締め＋2週間のまとめ |
 
 予備（29日）：MAN WITH A MISSION、Suchmos、w.o.d.、amazarashi、SPARK!!SOUND!!SHOW!!、ヒトリエ

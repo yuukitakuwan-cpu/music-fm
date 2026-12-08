@@ -34,3 +34,4 @@
 | 17 | 2026-12-06 | Dizzy Sunfist（CDJ予習） | Dizzy Beats | https://music.apple.com/jp/album/dizzy-beats/1870487406 |
 | 18 | 2026-12-07 | My Hair is Bad（CDJ予習） | angels | https://music.apple.com/jp/album/angels/1615671294 |
 | 19 | 2026-12-08 | MAN WITH A MISSION（CDJ予習） | The World's On Fire | https://music.apple.com/jp/album/the-worlds-on-fire/1538279146 |
+| 20 | 2026-12-09 | 10-FEET（CDJ予習） | コリンズ | https://music.apple.com/jp/album/collins/1657617491 |

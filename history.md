@@ -36,3 +36,4 @@
 | 19 | 2026-12-08 | MAN WITH A MISSION（CDJ予習） | The World's On Fire | https://music.apple.com/jp/album/the-worlds-on-fire/1538279146 |
 | 20 | 2026-12-09 | 10-FEET（CDJ予習） | コリンズ | https://music.apple.com/jp/album/collins/1657617491 |
 | 21 | 2026-12-10 | Millencolin | Pennybridge Pioneers | https://music.apple.com/jp/album/pennybridge-pioneers/1485032582 |
+| 22 | 2026-12-11 | the pillows | LITTLE BUSTERS | https://music.apple.com/jp/album/little-busters/317672224 |

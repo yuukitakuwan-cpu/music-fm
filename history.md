@@ -37,3 +37,4 @@
 | 20 | 2026-12-09 | 10-FEET（CDJ予習） | コリンズ | https://music.apple.com/jp/album/collins/1657617491 |
 | 21 | 2026-12-10 | Millencolin | Pennybridge Pioneers | https://music.apple.com/jp/album/pennybridge-pioneers/1485032582 |
 | 22 | 2026-12-11 | the pillows | LITTLE BUSTERS | https://music.apple.com/jp/album/little-busters/317672224 |
+| 23 | 2026-12-12 | Stan Getz & João Gilberto（冒険回） | Getz/Gilberto | https://music.apple.com/jp/album/getz-gilberto/1422655717 |

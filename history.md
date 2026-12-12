@@ -38,3 +38,4 @@
 | 21 | 2026-12-10 | Millencolin | Pennybridge Pioneers | https://music.apple.com/jp/album/pennybridge-pioneers/1485032582 |
 | 22 | 2026-12-11 | the pillows | LITTLE BUSTERS | https://music.apple.com/jp/album/little-busters/317672224 |
 | 23 | 2026-12-12 | Stan Getz & João Gilberto（冒険回） | Getz/Gilberto | https://music.apple.com/jp/album/getz-gilberto/1422655717 |
+| 24 | 2026-12-13 | Lagwagon | Hoss | https://music.apple.com/jp/album/hoss/473066771 |

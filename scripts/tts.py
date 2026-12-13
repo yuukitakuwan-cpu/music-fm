@@ -70,7 +70,7 @@ def load_user_dict():
             continue
         try:
             api("/user_dict_word", {"surface": surface, "pronunciation": pron,
-                                    "accent_type": int(accent), "word_type": "PROPER_NOUN"})
+                                    "accent_type": int(accent), "word_type": "PROPER_NOUN", "priority": 8})
         except Exception as e:
             print(f"[tts] dict add failed: {surface}: {e}", file=sys.stderr)
 

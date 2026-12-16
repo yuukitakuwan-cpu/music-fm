@@ -42,3 +42,4 @@
 | 25 | 2026-12-14 | MONOEYES | A Mirage In the Sun | https://music.apple.com/jp/album/a-mirage-in-the-sun/1440802782 |
 | 26 | 2026-12-15 | Jimmy Eat World | Bleed American | https://music.apple.com/jp/album/bleed-american/1450030107 |
 | 27 | 2026-12-16 | the band apart | K. and His Bike | https://music.apple.com/jp/album/k-and-his-bike/337247743 |
+| 28 | 2026-12-17 | Saves the Day | Through Being Cool | https://music.apple.com/jp/album/through-being-cool/493685439 |

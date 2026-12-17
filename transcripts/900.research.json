@@ -1,0 +1,124 @@
+{
+  "artist": "Saves the Day",
+  "album": "Through Being Cool",
+  "apple_music_url": "https://music.apple.com/jp/album/through-being-cool/493685439",
+  "apple_music": {
+    "collection": "Through Being Cool",
+    "artist": "セイヴス・ザ・デイ",
+    "release_date": "1999-11-02",
+    "copyright": "℗ 1999 Equal Vision Records, Inc.",
+    "track_count": 12,
+    "tracks": [
+      {
+        "no": 1,
+        "disc": 1,
+        "title": "All-Star Me"
+      },
+      {
+        "no": 2,
+        "disc": 1,
+        "title": "You Vandal"
+      },
+      {
+        "no": 3,
+        "disc": 1,
+        "title": "Shoulder to the Wheel"
+      },
+      {
+        "no": 4,
+        "disc": 1,
+        "title": "Rocks Tonic Juice Magic"
+      },
+      {
+        "no": 5,
+        "disc": 1,
+        "title": "Holly Hox, Forget Me Nots"
+      },
+      {
+        "no": 6,
+        "disc": 1,
+        "title": "Third Engine"
+      },
+      {
+        "no": 7,
+        "disc": 1,
+        "title": "My Sweet Fracture"
+      },
+      {
+        "no": 8,
+        "disc": 1,
+        "title": "The Vast Spoils of America (From the Badlands Through the Ocean)"
+      },
+      {
+        "no": 9,
+        "disc": 1,
+        "title": "The Last Lie I Told"
+      },
+      {
+        "no": 10,
+        "disc": 1,
+        "title": "Do You Know What I Love the Most?"
+      },
+      {
+        "no": 11,
+        "disc": 1,
+        "title": "Through Being Cool"
+      },
+      {
+        "no": 12,
+        "disc": 1,
+        "title": "Banned from the Back Porch"
+      }
+    ]
+  },
+  "facts": {
+    "artist_facts": [
+      {
+        "fact": "Saves the Dayはアメリカのバンドで、1994年にSeflerという名前で活動を始めた。",
+        "source": "Wikipedia: Saves the Day"
+      },
+      {
+        "fact": "ボーカルのChris Conleyがバンドの中心人物で、唯一の在籍し続けるメンバー。",
+        "source": "Wikipedia: Saves the Day"
+      }
+    ],
+    "album_facts": [
+      {
+        "fact": "『Through Being Cool』は1999年11月2日にEqual Vision Recordsから出た2枚目のスタジオアルバム。",
+        "source": "Wikipedia: Through Being Cool"
+      },
+      {
+        "fact": "プロデューサーはSteve Evetts。ニュージャージー州サウスリバーのTrax Eastで録音された。",
+        "source": "Wikipedia: Through Being Cool"
+      },
+      {
+        "fact": "Rolling Stoneは20周年の記事で、このアルバムをエモの金字塔（emo landmark）として振り返っている。",
+        "source": "Rolling Stone"
+      }
+    ],
+    "track_topics": [
+      {
+        "track": "Shoulder to the Wheel",
+        "fact": "アルバムからの最初のシングル。",
+        "source": "Wikipedia"
+      }
+    ],
+    "connections": [],
+    "trivia": [],
+    "uncertain": [
+      "バンドの出身都市の詳細"
+    ]
+  },
+  "grounding_sources": [
+    {
+      "title": "Wikipedia: Through Being Cool",
+      "uri": "https://en.wikipedia.org/wiki/Through_Being_Cool"
+    },
+    {
+      "title": "Rolling Stone",
+      "uri": "https://www.rollingstone.com/music/music-features/saves-the-day-interview-chris-conley-through-being-cool-899011/"
+    }
+  ],
+  "search_queries": [],
+  "researched_by": "claude"
+}

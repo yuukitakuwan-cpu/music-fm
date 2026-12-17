@@ -298,6 +298,31 @@ def cmd_script(a):
     return d
 
 
+def cmd_from_text(a):
+    """Claude が書いた掛け合い台本 transcripts/NNN.txt（「ナツ：…」「ミオ：…」「[jingle]」）を dialogue.json に変換"""
+    n = nnn(a.number)
+    mc, asst = G.get("mc_name", "ナツ"), G.get("assistant_name", "ミオ")
+    lines, bad = [], []
+    for raw in open(os.path.join(TR, f"{n}.txt"), encoding="utf-8"):
+        t = raw.strip()
+        if not t or t.startswith("#"):
+            continue
+        if t == "[jingle]":
+            lines.append({"speaker": "JINGLE"})
+            continue
+        m = re.match(r"^(\S+?)[：:]\s*(.+)$", t)
+        if m and m.group(1) in (mc, asst):
+            lines.append({"speaker": m.group(1), "text": m.group(2)})
+        else:
+            bad.append(t)
+    if bad:
+        sys.exit("[gemini] 話者のない行があります（「ナツ：」「ミオ：」で始めること）:\n  " + "\n  ".join(bad[:5]))
+    json.dump({"lines": lines}, open(os.path.join(TR, f"{n}.dialogue.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=2)
+    total = sum(len(l.get("text", "")) for l in lines)
+    print(f"[gemini] from-text -> {n}.dialogue.json ({len(lines)} lines, {total} chars)", file=sys.stderr)
+
+
 # ---------------------------------------------------------------- voice
 def chunks(lines, limit):
     cur, size = [], 0
@@ -409,10 +434,15 @@ def cmd_voice(a):
     # 使った音声エンジンに応じてクレジットを説明文に反映
     desc_p = os.path.join(TR, f"{n}.desc.txt")
     desc = open(desc_p, encoding="utf-8").read()
-    if "voicevox" in used:
-        vv = CONF["voice"]["credit"] + "、" + G.get("fallback_assistant_credit", "VOICEVOX:冥鳴ひまり")
-        credit = ("音声：Google Gemini（AI生成）／一部 " + vv) if "gemini" in used else ("音声：" + vv)
-        desc = desc.replace("台本・音声：Google Gemini（AI生成）", "台本：Google Gemini（AI生成）\n" + credit)
+    vv = CONF["voice"]["credit"] + "、" + G.get("fallback_assistant_credit", "VOICEVOX:冥鳴ひまり")
+    if used == {"gemini"}:
+        credit = "音声：Google Gemini（AI生成）"
+    elif "gemini" in used:
+        credit = "音声：Google Gemini（AI生成）／一部 " + vv
+    else:
+        credit = "音声：" + vv
+    lines_ = [l for l in desc.rstrip().splitlines() if not l.startswith(("音声：", "台本・音声："))]
+    desc = "\n".join(lines_).rstrip() + "\n\n" + credit + "\n"
     open(desc_p, "w", encoding="utf-8").write(desc)
     print(f"[gemini] wrote {a.out} ({len(pcm)/2/24000:.0f}s voice, engines={sorted(used)})", file=sys.stderr)
 
@@ -439,6 +469,8 @@ def main():
     p.add_argument("--apple-url", required=True)
     p.add_argument("--collection-id", required=True)
     p.add_argument("--facts-file", required=True)
+    p = sub.add_parser("from-text")
+    p.add_argument("number")
     p = sub.add_parser("script")
     p.add_argument("number")
     p.add_argument("--special", default="")
@@ -453,6 +485,8 @@ def main():
         cmd_research(a)
     elif a.cmd == "research-manual":
         cmd_research_manual(a)
+    elif a.cmd == "from-text":
+        cmd_from_text(a)
     elif a.cmd == "script":
         cmd_script(a)
     elif a.cmd == "voice":

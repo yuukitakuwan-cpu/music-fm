@@ -38,6 +38,7 @@
     "polish": 0,
     "fallback_mc_speaker": 29,
     "fallback_assistant_speaker": 14,
-    "tts_per_part_speaker": true
+    "tts_per_part_speaker": true,
+    "mode": "voice_only"
   }
 }

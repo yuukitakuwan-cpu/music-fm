@@ -9,19 +9,20 @@ git checkout main && git pull origin main
 bash scripts/setup_voicevox.sh   # 冪等。初回は約2分（2GB取得）、以降は即終了
 ```
 
-## 0.3 制作モードの判定（Gemini ロング版 or VOICEVOX ショート版）
-```bash
-python3 scripts/gemini_episode.py models >/dev/null 2>&1 && echo GEMINI_OK || echo GEMINI_NG
-```
-- **GEMINI_OK かつ podcast.json の gemini.enabled が true** → 「Gemini ロング版」（8〜10分、MCナツ＋アシスタントのミオの2人掛け合い）。
-  1. アルバム選定と Apple Music 配信確認は Claude が従来どおり行う（collectionId も控える）。
-  2. `bash scripts/make_episode_gemini.sh N "第N回 アーティスト『アルバム』" "アーティスト" "アルバム" URL collectionId "特記事項"`
-     - Gemini が Google 検索付きで調査（`transcripts/NNN.research.json`）→ 台本（`NNN.dialogue.json` / `NNN.txt` / `NNN.desc.txt`）→ 2話者音声。
-     - ただし **音声化の前に Claude が台本をチェック**したい場合は、research / script / voice を個別に実行し、
-       `NNN.dialogue.json` を読んで「歌詞の引用がない」「research.json にない事実を言い切っていない」「お便りが正しく読まれている」
-       「長さ（全発言の合計がおよそ2600〜3300字）」を確認し、問題があれば該当行を直してから voice を実行する。
-  3. 説明欄の Apple Music リンクとクレジット（Gemini／フォールバック時は VOICEVOX）は自動で入る。
-- **GEMINI_NG**（キー未設定・障害）→ 従来の「VOICEVOX ショート版」（下の手順 1〜5）。報告で Gemini が使えなかったことを伝える。
+## 0.3 制作モード：2人掛け合い版（台本は Claude、声は Gemini）
+2026-12-18 から、毎朝 **8〜10分・女性2人の掛け合い** で作る（ユーザー決定）。
+- 出演：**ナツ**（MC。明るく元気でちょっといたずらっぽい友達口調、リスナーは「きみ」）／**ミオ**（アシスタント。音楽に詳しく落ち着いた解説役、ナツを「ナツちゃん」と呼ぶ）。
+- **台本は Claude が書く**。調べものも Claude（WebSearch・iTunes lookup）。Gemini は**声だけ**（gemini-3.8-flash-tts、声はナツ=Laomedeia／ミオ=Despina）。
+- 台本ファイル `transcripts/NNN.txt` の書式：1行1発言で `ナツ：…` / `ミオ：…`、コーナー区切りは `[jingle]`（3〜4回）、`#` 行はコメント。
+  - 長さ：全発言の合計 **2600〜3300字**（約8〜10分）。1発言は3文まで。相づち・驚き・笑いを入れて自然な会話に。
+  - 構成：オープニング（日付・季節のあいさつと2人の軽いトーク）→（未読お便りがあれば）お便りコーナー
+    →今日の一枚（アーティストの物語→アルバムの背景→2〜3曲の聴きどころ）→リスナーの好みとのつながり→エンディング。
+  - 歌詞は引用しない。事実は検索・iTunes lookup で確かめたものだけ。英語の固有名詞は英語表記のままでOK（Gemini は英語も読める）。
+- 説明文 `transcripts/NNN.desc.txt` は従来どおり（Apple Music リンク必須）。最後に「出演：ナツ（MC）・ミオ（アシスタント）」。音声クレジットは voice 実行時に自動で入る。
+- 実行：`bash scripts/make_episode_duo.sh N "第N回 アーティスト『アルバム』"`
+  - Gemini の声が上限エラー等で作れなかった部分は自動で VOICEVOX（ナツ=No.7、ミオ=冥鳴ひまり）になり、クレジットも自動で切り替わる。
+  - 途中で止まったら同じコマンドを再実行すれば、作り終えた部分（~/.cache/music-fm/gemini_tts/NNN/）から再開する。
+- 従来の1人版（`make_episode.sh`）は予備として残す。
 
 ## 0.4 特集の確認
 `countdown.md` を読む。**2026-12-09 までは COUNTDOWN JAPAN 予習スペシャル**で、そこのルールと放送予定が通常ルールより優先。
@@ -55,6 +56,7 @@ Hump Back、DJ TATSUKI、Green Day など。SHANK「Set the fire」がめちゃ�
   や Web 検索で確認できたものだけを話す。不確かなことは言わない（言い切らない）。
 
 ## 2. 台本を書く → `transcripts/NNN.txt`（NNN = 3桁の回番号）
+※ 12/18 以降は「0.3 2人掛け合い版」の書式・長さが優先。以下は1人版（予備）の決まり。
 - 女性DJが**友達口調**で、リスナー「きみ」ひとりだけに話しかけるラジオ風。明るく元気に。
 - 長さは約3分 = 本文 **1150〜1300字** 程度（読み上げ速度 1.12 で約3分。900字だと2分半弱で短い）。
 - 構成例: `[jingle]` → おはよう＋今日の天気や季節の一言（日付は JST）

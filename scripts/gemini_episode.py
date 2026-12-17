@@ -39,6 +39,8 @@ G = CONF.get("gemini", {})
 BASE = "https://generativelanguage.googleapis.com/v1beta"
 JST = dt.timezone(dt.timedelta(hours=9))
 TR = os.path.join(ROOT, "transcripts")
+# Gemini 音声のチャンクを保存しておき、途中で失敗しても再実行時にそこから再開する（repo 外）
+CACHE = os.environ.get("MUSICFM_CACHE", os.path.expanduser("~/.cache/music-fm/gemini_tts"))
 
 
 # ---------------------------------------------------------------- API
@@ -57,7 +59,7 @@ def call(path, body=None, method="POST", timeout=600):
             msg = e.read().decode(errors="replace")[:500]
             last = f"HTTP {e.code}: {msg}"
             if e.code in (429, 500, 502, 503, 504):
-                time.sleep(10 * (i + 1))
+                time.sleep((30 if e.code == 429 else 10) * (i + 1))
                 continue
             raise RuntimeError(last)
         except (urllib.error.URLError, TimeoutError) as e:
@@ -132,11 +134,18 @@ def cmd_research(a):
     info["apple_music_url"] = a.apple_url
     prompt = RESEARCH_PROMPT.format(artist=a.artist, album=a.album,
                                     apple=json.dumps(info, ensure_ascii=False))
-    resp = call(f"/models/{G.get('text_model', 'gemini-2.5-pro')}:generateContent", {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "tools": [{"google_search": {}}],
-        "generationConfig": {"temperature": 0.2},
-    })
+    try:
+        resp = call(f"/models/{G.get('text_model', 'gemini-2.5-pro')}:generateContent", {
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "tools": [{"google_search": {}}],
+            "generationConfig": {"temperature": 0.2},
+        })
+    except RuntimeError as e:
+        print(f"[gemini] Google検索付き調査に失敗: {str(e)[:120]}\n"
+              f"  → Claude が WebSearch と iTunes lookup で調べ、事実JSONを書いて\n"
+              f"    python3 scripts/gemini_episode.py research-manual {a.number} --facts-file FACTS.json ... で続行すること",
+              file=sys.stderr)
+        sys.exit(3)
     facts = extract_json(text_of(resp))
     gm = resp["candidates"][0].get("groundingMetadata", {})
     sources = [{"title": c.get("web", {}).get("title"), "uri": c.get("web", {}).get("uri")}
@@ -148,6 +157,18 @@ def cmd_research(a):
     json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     n = sum(len(v) for v in facts.values() if isinstance(v, list))
     print(f"[gemini] research -> {path} ({n} items, {len(sources)} grounding sources)", file=sys.stderr)
+
+
+def cmd_research_manual(a):
+    """Gemini の検索が使えない日：Claude が調べた事実JSON（research と同じ facts 形式）を取り込む"""
+    info = tracklist(a.collection_id)
+    facts = json.load(open(a.facts_file, encoding="utf-8"))
+    out = {"artist": a.artist, "album": a.album, "apple_music_url": a.apple_url,
+           "apple_music": info, "facts": facts,
+           "grounding_sources": facts.pop("_sources", []), "search_queries": [], "researched_by": "claude"}
+    path = os.path.join(TR, f"{nnn(a.number)}.research.json")
+    json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print(f"[gemini] research (manual) -> {path}", file=sys.stderr)
 
 
 # ---------------------------------------------------------------- script
@@ -298,9 +319,17 @@ def chunks(lines, limit):
 
 def gemini_tts(block, mc, asst):
     style = G.get("tts_style", "日本の朝のラジオ番組。2人の女性が楽しそうに、自然なテンポで会話している。")
-    text = style + "\n\n" + "\n".join(f"{l['speaker']}: {l['text']}" for l in block)
-    resp = call(f"/models/{G.get('tts_model', 'gemini-2.5-pro-preview-tts')}:generateContent", {
-        "contents": [{"role": "user", "parts": [{"text": text}]}],
+    model = G.get('tts_model', 'gemini-3.8-flash-tts')
+    if G.get("tts_per_part_speaker", True):
+        # 新しい TTS モデル：発言ごとの part に話者（speechMetadata.speaker）を付ける。演出は systemInstruction で
+        # （このモデルは systemInstruction 非対応なので、演出は声の選択で表現する）
+        body_head = {"contents": [{"role": "user", "parts": [
+                         {"text": l["text"], "speechMetadata": {"speaker": l["speaker"]}} for l in block]}]}
+    else:
+        text = style + "\n\n" + "\n".join(f"{l['speaker']}: {l['text']}" for l in block)
+        body_head = {"contents": [{"role": "user", "parts": [{"text": text}]}]}
+    resp = call(f"/models/{model}:generateContent", {
+        **body_head,
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
@@ -309,15 +338,25 @@ def gemini_tts(block, mc, asst):
             ]}},
         },
     })
-    part = resp["candidates"][0]["content"]["parts"][0]["inlineData"]
-    mime = part.get("mimeType", "")
-    if "rate=" in mime and "rate=24000" not in mime:
-        raise RuntimeError(f"unexpected audio format {mime}")
-    return base64.b64decode(part["data"])
+    audio = b""
+    for p in resp["candidates"][0]["content"]["parts"]:
+        d = p.get("inlineData")
+        if not d:
+            continue
+        mime = d.get("mimeType", "")
+        if "rate=" in mime and "rate=24000" not in mime:
+            raise RuntimeError(f"unexpected audio format {mime}")
+        audio += base64.b64decode(d["data"])
+    if not audio:
+        raise RuntimeError("no audio in response")
+    return audio
 
 
 def voicevox_fallback(block, mc, asst):
+    import subprocess
     import tts
+    subprocess.run(["bash", os.path.join(ROOT, "scripts", "setup_voicevox.sh")], check=True,
+                   stdout=subprocess.DEVNULL)
     tts.load_user_dict()
     v = CONF.get("voice", {})
     pcm = bytearray()
@@ -337,13 +376,24 @@ def cmd_voice(a):
     pcm = bytearray()
     used = set()
     jingle = None
+    idx = 0
     for blk in chunks(d["lines"], G.get("tts_chunk_chars", 900)):
         if blk == "JINGLE":
             jingle = jingle or tts.jingle_pcm()
             pcm += tts.silence(0.3) + jingle + tts.silence(0.4)
             continue
+        cache = os.path.join(CACHE, n, f"{idx:02d}.pcm")
+        idx += 1
+        if os.path.exists(cache):
+            pcm += open(cache, "rb").read()
+            used.add("gemini")
+            pcm += tts.silence(0.35)
+            continue
         try:
-            pcm += gemini_tts(blk, mc, asst)
+            audio = gemini_tts(blk, mc, asst)
+            os.makedirs(os.path.dirname(cache), exist_ok=True)
+            open(cache, "wb").write(audio)
+            pcm += audio
             used.add("gemini")
         except Exception as e:
             print(f"[gemini] TTS failed ({e}); falling back to VOICEVOX for this block", file=sys.stderr)
@@ -382,6 +432,13 @@ def main():
         if name == "all":
             p.add_argument("out")
             p.add_argument("--no-fallback", dest="allow_fallback", action="store_false")
+    p = sub.add_parser("research-manual")
+    p.add_argument("number")
+    p.add_argument("--artist", required=True)
+    p.add_argument("--album", required=True)
+    p.add_argument("--apple-url", required=True)
+    p.add_argument("--collection-id", required=True)
+    p.add_argument("--facts-file", required=True)
     p = sub.add_parser("script")
     p.add_argument("number")
     p.add_argument("--special", default="")
@@ -394,6 +451,8 @@ def main():
         cmd_models(a)
     elif a.cmd == "research":
         cmd_research(a)
+    elif a.cmd == "research-manual":
+        cmd_research_manual(a)
     elif a.cmd == "script":
         cmd_script(a)
     elif a.cmd == "voice":

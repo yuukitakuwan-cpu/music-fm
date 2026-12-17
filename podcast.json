@@ -29,16 +29,17 @@
     "tts_model": "gemini-3.8-flash-tts",
     "mc_name": "ナツ",
     "assistant_name": "ミオ",
-    "mc_voice": "Laomedeia",
+    "mc_voice": "Sulafat",
     "assistant_voice": "Despina",
     "tts_style": "日本の朝のラジオ番組。仲良しの女性2人が、楽しそうに自然なテンポで会話している。ナツは明るく元気、ミオは落ち着いていて知的。",
     "minutes": 9,
     "chars_per_minute": 330,
-    "tts_chunk_chars": 1800,
     "polish": 0,
     "fallback_mc_speaker": 29,
     "fallback_assistant_speaker": 14,
-    "tts_per_part_speaker": true,
-    "mode": "voice_only"
+    "mode": "voice_only",
+    "pan": 0.3,
+    "tts_parallel": 4,
+    "tts_synthesis": "per_line"
   }
 }

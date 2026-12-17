@@ -342,109 +342,150 @@ def chunks(lines, limit):
         yield cur
 
 
-def gemini_tts(block, mc, asst):
-    style = G.get("tts_style", "日本の朝のラジオ番組。2人の女性が楽しそうに、自然なテンポで会話している。")
-    model = G.get('tts_model', 'gemini-3.8-flash-tts')
-    if G.get("tts_per_part_speaker", True):
-        # 新しい TTS モデル：発言ごとの part に話者（speechMetadata.speaker）を付ける。演出は systemInstruction で
-        # （このモデルは systemInstruction 非対応なので、演出は声の選択で表現する）
-        body_head = {"contents": [{"role": "user", "parts": [
-                         {"text": l["text"], "speechMetadata": {"speaker": l["speaker"]}} for l in block]}]}
-    else:
-        text = style + "\n\n" + "\n".join(f"{l['speaker']}: {l['text']}" for l in block)
-        body_head = {"contents": [{"role": "user", "parts": [{"text": text}]}]}
-    resp = call(f"/models/{model}:generateContent", {
-        **body_head,
-        "generationConfig": {
-            "responseModalities": ["AUDIO"],
-            "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
-                {"speaker": mc, "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": G.get("mc_voice", "Laomedeia")}}},
-                {"speaker": asst, "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": G.get("assistant_voice", "Despina")}}},
-            ]}},
-        },
+def wav_to_pcm(b):
+    """Gemini TTS は WAV（RIFF）で返し、データの後ろに C2PA（来歴メタデータ）を付ける。
+    data チャンクだけを取り出す（ヘッダーやメタデータを音として鳴らさない）。生 PCM ならそのまま返す"""
+    import struct
+    if b[:4] != b"RIFF":
+        return b
+    pos, fmt = 12, None
+    while pos + 8 <= len(b):
+        cid, size = b[pos:pos + 4], struct.unpack("<I", b[pos + 4:pos + 8])[0]
+        if cid == b"fmt ":
+            fmt = struct.unpack("<HHIIHH", b[pos + 8:pos + 24])
+        if cid == b"data":
+            if fmt and (fmt[1] != 1 or fmt[2] != 24000 or fmt[5] != 16):
+                raise RuntimeError(f"unexpected wav format {fmt}")
+            return b[pos + 8:pos + 8 + size]
+        pos += 8 + size + (size & 1)
+    raise RuntimeError("no data chunk in wav")
+
+
+def tts_request(parts, speech_config):
+    resp = call(f"/models/{G.get('tts_model', 'gemini-3.8-flash-tts')}:generateContent", {
+        "contents": [{"role": "user", "parts": parts}],
+        "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech_config},
     })
     audio = b""
     for p in resp["candidates"][0]["content"]["parts"]:
         d = p.get("inlineData")
-        if not d:
-            continue
-        mime = d.get("mimeType", "")
-        if "rate=" in mime and "rate=24000" not in mime:
-            raise RuntimeError(f"unexpected audio format {mime}")
-        audio += base64.b64decode(d["data"])
+        if d:
+            audio += wav_to_pcm(base64.b64decode(d["data"]))
     if not audio:
         raise RuntimeError("no audio in response")
+    if len(audio) % 2:
+        audio = audio[:-1]
     return audio
 
 
-def voicevox_fallback(block, mc, asst):
+def gemini_tts_line(text, voice):
+    """1発言を1話者で合成（声が途中で入れ替わらないよう、発言ごとに声を固定する）"""
+    return tts_request([{"text": text}],
+                       {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}})
+
+
+def trim_silence(pcm, thresh=250, pad=0.06):
+    """発言の前後の長すぎる無音を詰める（間は後でこちらで入れる）"""
+    import numpy as np
+    a = np.frombuffer(pcm, dtype="<i2")
+    idx = np.where(np.abs(a) > thresh)[0]
+    if len(idx) == 0:
+        return pcm
+    p = int(24000 * pad)
+    return a[max(0, idx[0] - p): min(len(a), idx[-1] + p)].tobytes()
+
+
+def voicevox_line(text, speaker):
     import subprocess
     import tts
     subprocess.run(["bash", os.path.join(ROOT, "scripts", "setup_voicevox.sh")], check=True,
                    stdout=subprocess.DEVNULL)
     tts.load_user_dict()
     v = CONF.get("voice", {})
-    pcm = bytearray()
-    for l in block:
-        spk = G.get("fallback_mc_speaker", 29) if l["speaker"] == mc else G.get("fallback_assistant_speaker", 14)
-        pcm += tts.read_pcm(tts.synth_line(l["text"], spk, v.get("speed", 1.06), v.get("pitch", 0),
-                                           v.get("intonation", 1.1), v.get("pause_scale", 1.15)))
-        pcm += tts.silence(0.3)
-    return bytes(pcm)
+    return tts.read_pcm(tts.synth_line(text, speaker, v.get("speed", 1.06), v.get("pitch", 0),
+                                       v.get("intonation", 1.1), v.get("pause_scale", 1.15)))
+
+
+def pan(mono, p):
+    """モノラル→ステレオ。p=-1 左 … +1 右（等パワー）"""
+    import math
+    import numpy as np
+    a = np.frombuffer(mono, dtype="<i2").astype(np.float32)
+    ang = (p + 1) * math.pi / 4
+    st = np.empty(len(a) * 2, dtype=np.float32)
+    st[0::2], st[1::2] = a * math.cos(ang), a * math.sin(ang)
+    return np.clip(st, -32768, 32767).astype("<i2").tobytes()
 
 
 def cmd_voice(a):
+    import hashlib
+    from concurrent.futures import ThreadPoolExecutor
     import tts
     n = nnn(a.number)
     d = json.load(open(os.path.join(TR, f"{n}.dialogue.json"), encoding="utf-8"))
     mc, asst = G.get("mc_name", "ナツ"), G.get("assistant_name", "ミオ")
-    pcm = bytearray()
-    used = set()
-    jingle = None
-    idx = 0
-    for blk in chunks(d["lines"], G.get("tts_chunk_chars", 900)):
-        if blk == "JINGLE":
-            jingle = jingle or tts.jingle_pcm()
-            pcm += tts.silence(0.3) + jingle + tts.silence(0.4)
-            continue
-        cache = os.path.join(CACHE, n, f"{idx:02d}.pcm")
-        idx += 1
+    voice = {mc: G.get("mc_voice", "Laomedeia"), asst: G.get("assistant_voice", "Gacrux")}
+    panpos = {mc: -G.get("pan", 0.3), asst: G.get("pan", 0.3)}
+    model = G.get("tts_model", "gemini-3.8-flash-tts")
+    lines = d["lines"]
+    os.makedirs(os.path.join(CACHE, n), exist_ok=True)
+
+    def render(ln):
+        key = hashlib.sha1(f"{model}|{voice[ln['speaker']]}|{ln['text']}".encode()).hexdigest()[:16]
+        cache = os.path.join(CACHE, n, key + ".pcm")
         if os.path.exists(cache):
-            pcm += open(cache, "rb").read()
-            used.add("gemini")
-            pcm += tts.silence(0.35)
-            continue
+            return open(cache, "rb").read(), "gemini"
         try:
-            audio = gemini_tts(blk, mc, asst)
-            os.makedirs(os.path.dirname(cache), exist_ok=True)
-            open(cache, "wb").write(audio)
-            pcm += audio
-            used.add("gemini")
+            pcm = trim_silence(gemini_tts_line(ln["text"], voice[ln["speaker"]]))
+            open(cache, "wb").write(pcm)
+            return pcm, "gemini"
         except Exception as e:
-            print(f"[gemini] TTS failed ({e}); falling back to VOICEVOX for this block", file=sys.stderr)
             if not a.allow_fallback:
                 raise
-            pcm += voicevox_fallback(blk, mc, asst)
-            used.add("voicevox")
-        pcm += tts.silence(0.35)
-        print(f"\r[gemini] voice {len(pcm)/2/24000:.0f}s", end="", file=sys.stderr, flush=True)
+            print(f"\n[gemini] TTS failed ({str(e)[:120]}); VOICEVOX for: {ln['text'][:20]}", file=sys.stderr)
+            spk = G.get("fallback_mc_speaker", 29) if ln["speaker"] == mc else G.get("fallback_assistant_speaker", 14)
+            return voicevox_line(ln["text"], spk), "voicevox"
+
+    speech = [l for l in lines if l.get("speaker") != "JINGLE"]
+    done = {}
+    with ThreadPoolExecutor(max_workers=G.get("tts_parallel", 4)) as ex:
+        for i, res in enumerate(ex.map(render, speech)):
+            done[id(speech[i])] = res
+            print(f"\r[gemini] voice {i + 1}/{len(speech)}", end="", file=sys.stderr, flush=True)
     print(file=sys.stderr)
+
+    def sil(sec):
+        return b"\x00\x00\x00\x00" * int(24000 * sec)
+
+    out, used, jingle = bytearray(), set(), None
+    prev = None
+    for ln in lines:
+        if ln.get("speaker") == "JINGLE":
+            jingle = jingle or tts.jingle_pcm()
+            out += sil(0.3) + pan(jingle, 0) + sil(0.4)
+            prev = None
+            continue
+        pcm, eng = done[id(ln)]
+        used.add(eng)
+        # 話者が替わるときは少し短め、同じ人が続けるときは少し長めの間（会話らしいテンポ）
+        out += sil(0.22 if prev and prev != ln["speaker"] else 0.32)
+        out += pan(pcm, panpos[ln["speaker"]])
+        prev = ln["speaker"]
     v = CONF.get("voice", {})
-    tts.finalize(bytes(pcm), a.out, polish=G.get("polish", 0), bgm_volume=v.get("bgm_volume", 0.12))
-    # 使った音声エンジンに応じてクレジットを説明文に反映
+    tts.finalize(bytes(out), a.out, polish=G.get("polish", 0), bgm_volume=v.get("bgm_volume", 0.12), channels=2)
     desc_p = os.path.join(TR, f"{n}.desc.txt")
-    desc = open(desc_p, encoding="utf-8").read()
-    vv = CONF["voice"]["credit"] + "、" + G.get("fallback_assistant_credit", "VOICEVOX:冥鳴ひまり")
-    if used == {"gemini"}:
-        credit = "音声：Google Gemini（AI生成）"
-    elif "gemini" in used:
-        credit = "音声：Google Gemini（AI生成）／一部 " + vv
-    else:
-        credit = "音声：" + vv
-    lines_ = [l for l in desc.rstrip().splitlines() if not l.startswith(("音声：", "台本・音声："))]
-    desc = "\n".join(lines_).rstrip() + "\n\n" + credit + "\n"
-    open(desc_p, "w", encoding="utf-8").write(desc)
-    print(f"[gemini] wrote {a.out} ({len(pcm)/2/24000:.0f}s voice, engines={sorted(used)})", file=sys.stderr)
+    if os.path.exists(desc_p):
+        desc = open(desc_p, encoding="utf-8").read()
+        vv = CONF["voice"]["credit"] + "、" + G.get("fallback_assistant_credit", "VOICEVOX:冥鳴ひまり")
+        if used == {"gemini"}:
+            credit = "音声：Google Gemini（AI生成）"
+        elif "gemini" in used:
+            credit = "音声：Google Gemini（AI生成）／一部 " + vv
+        else:
+            credit = "音声：" + vv
+        keep = [l for l in desc.rstrip().splitlines() if not l.startswith(("音声：", "台本・音声："))]
+        open(desc_p, "w", encoding="utf-8").write("\n".join(keep).rstrip() + "\n\n" + credit + "\n")
+    print(f"[gemini] wrote {a.out} ({len(out) / 4 / 24000:.0f}s voice, engines={sorted(used)})", file=sys.stderr)
 
 
 def main():

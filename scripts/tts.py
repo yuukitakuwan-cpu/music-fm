@@ -100,12 +100,12 @@ def read_pcm(wav_bytes):
             return w.readframes(w.getnframes())
 
 
-def finalize(pcm, out, polish=0, bgm_volume=0.0, bitrate="96k"):
-    """24kHz/16bit/モノラルの声の PCM を整音し、必要なら BGM を敷いて mp3 にする（Gemini 版からも使う）"""
+def finalize(pcm, out, polish=0, bgm_volume=0.0, bitrate="96k", channels=1):
+    """24kHz/16bit の声の PCM（channels=1 モノラル / 2 ステレオ）を整音し、必要なら BGM を敷いて mp3 にする"""
     polish_af = ("highpass=f=80,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3500:t=q:w=1.2:g=1.5,"
               "deesser=i=0.3,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120,"
               "aecho=0.85:0.7:28|47:0.10|0.06,") if polish else ""
-    voice_sec = len(pcm) / 2 / RATE
+    voice_sec = len(pcm) / 2 / channels / RATE
     bgm = os.path.join(ROOT, "assets", "bgm_loop.wav")
     use_bgm = bgm_volume > 0
     if use_bgm and not os.path.exists(bgm):
@@ -121,14 +121,14 @@ def finalize(pcm, out, polish=0, bgm_volume=0.0, bitrate="96k"):
                   f"afade=t=in:d=1.5,afade=t=out:st={total-3.5:.2f}:d=3.5[b];"
                   f"[b][sc]sidechaincompress=threshold=0.015:ratio=5:attack=30:release=600[bd];"
                   f"[v][bd]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[out]")
-            cmd = ["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1",
+            cmd = ["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(RATE), "-ac", str(channels),
                    "-i", raw.name, "-stream_loop", "-1", "-i", bgm,
                    "-filter_complex", fc, "-map", "[out]",
                    "-ar", "44100", "-ac", "2", "-c:a", "libmp3lame", "-b:a", "128k", out]
         else:
-            cmd = ["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1",
+            cmd = ["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(RATE), "-ac", str(channels),
                    "-i", raw.name, "-af", polish_af + "loudnorm=I=-16:TP=-1.5:LRA=11",
-                   "-ar", "44100", "-ac", "1", "-c:a", "libmp3lame", "-b:a", bitrate, out]
+                   "-ar", "44100", "-ac", str(channels), "-c:a", "libmp3lame", "-b:a", bitrate, out]
         subprocess.run(cmd, check=True)
 
 

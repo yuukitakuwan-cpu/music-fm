@@ -9,6 +9,20 @@ git checkout main && git pull origin main
 bash scripts/setup_voicevox.sh   # 冪等。初回は約2分（2GB取得）、以降は即終了
 ```
 
+## 0.3 制作モードの判定（Gemini ロング版 or VOICEVOX ショート版）
+```bash
+python3 scripts/gemini_episode.py models >/dev/null 2>&1 && echo GEMINI_OK || echo GEMINI_NG
+```
+- **GEMINI_OK かつ podcast.json の gemini.enabled が true** → 「Gemini ロング版」（8〜10分、MCナツ＋アシスタントのミオの2人掛け合い）。
+  1. アルバム選定と Apple Music 配信確認は Claude が従来どおり行う（collectionId も控える）。
+  2. `bash scripts/make_episode_gemini.sh N "第N回 アーティスト『アルバム』" "アーティスト" "アルバム" URL collectionId "特記事項"`
+     - Gemini が Google 検索付きで調査（`transcripts/NNN.research.json`）→ 台本（`NNN.dialogue.json` / `NNN.txt` / `NNN.desc.txt`）→ 2話者音声。
+     - ただし **音声化の前に Claude が台本をチェック**したい場合は、research / script / voice を個別に実行し、
+       `NNN.dialogue.json` を読んで「歌詞の引用がない」「research.json にない事実を言い切っていない」「お便りが正しく読まれている」
+       「長さ（全発言の合計がおよそ2600〜3300字）」を確認し、問題があれば該当行を直してから voice を実行する。
+  3. 説明欄の Apple Music リンクとクレジット（Gemini／フォールバック時は VOICEVOX）は自動で入る。
+- **GEMINI_NG**（キー未設定・障害）→ 従来の「VOICEVOX ショート版」（下の手順 1〜5）。報告で Gemini が使えなかったことを伝える。
+
 ## 0.4 特集の確認
 `countdown.md` を読む。**2026-12-09 までは COUNTDOWN JAPAN 予習スペシャル**で、そこのルールと放送予定が通常ルールより優先。
 

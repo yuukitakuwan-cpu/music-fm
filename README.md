@@ -14,6 +14,8 @@
 | `scripts/publish.py` | mp3 を `episodes/` に追加し `feed.xml`（iTunes 対応 RSS）と `index.html` を再生成。直近30回だけ保持 |
 | `scripts/apple_music_check.py` | Apple Music（日本）での配信・ストリーミング可否を確認してリンクを出す |
 | `scripts/make_episode.sh` | 上記をまとめて1回分を作る |
+| `scripts/gemini_episode.py` | Gemini で調査（Google検索付き）→ 2人の掛け合い台本 → 2話者の自然な音声（失敗時は VOICEVOX にフォールバック） |
+| `scripts/make_episode_gemini.sh` | Gemini ロング版の1回分をまとめて作る |
 | `scripts/make_bgm.py` | オリジナルBGM（著作権フリーの合成ループ）を `assets/bgm_loop.wav` に生成。音量は podcast.json の voice.bgm_volume |
 | `scripts/make_artwork.py` | 番組アートワーク `artwork.png`（3000×3000）を生成 |
 | `transcripts/` | 各回の台本と説明文 |

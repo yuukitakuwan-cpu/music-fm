@@ -22,5 +22,21 @@
     "polish": 1,
     "credit": "VOICEVOX:No.7",
     "bgm_volume": 0.12
+  },
+  "gemini": {
+    "enabled": true,
+    "text_model": "gemini-2.5-pro",
+    "tts_model": "gemini-2.5-pro-preview-tts",
+    "mc_name": "ナツ",
+    "assistant_name": "ミオ",
+    "mc_voice": "Laomedeia",
+    "assistant_voice": "Despina",
+    "tts_style": "日本の朝のラジオ番組。仲良しの女性2人が、楽しそうに自然なテンポで会話している。ナツは明るく元気、ミオは落ち着いていて知的。",
+    "minutes": 9,
+    "chars_per_minute": 330,
+    "tts_chunk_chars": 900,
+    "polish": 0,
+    "fallback_mc_speaker": 29,
+    "fallback_assistant_speaker": 14
   }
 }

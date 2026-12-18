@@ -39,7 +39,7 @@
     "fallback_assistant_speaker": 14,
     "mode": "voice_only",
     "pan": 0.3,
-    "tts_parallel": 4,
+    "tts_parallel": 8,
     "tts_synthesis": "per_line"
   }
 }

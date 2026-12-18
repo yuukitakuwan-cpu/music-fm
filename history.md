@@ -44,3 +44,4 @@
 | 27 | 2026-12-16 | the band apart | K. and His Bike | https://music.apple.com/jp/album/k-and-his-bike/337247743 |
 | 28 | 2026-12-17 | Saves the Day | Through Being Cool | https://music.apple.com/jp/album/through-being-cool/493685439 |
 | 29 | 2026-12-18 | Hi-STANDARD | ANGRY FIST | https://music.apple.com/jp/album/angry-fist/1506725754 |
+| 30 | 2026-12-19 | ELLEGARDEN | ELEVEN FIRE CRACKERS | https://music.apple.com/jp/album/eleven-fire-crackers/507401772 |

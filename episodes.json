@@ -1,5 +1,15 @@
 [
   {
+    "number": 30,
+    "title": "第30回 ELLEGARDEN『ELEVEN FIRE CRACKERS』",
+    "description": "音楽の発掘FM、記念すべき第30回！昨日のHi-STANDARDに続いて、きみの好きのど真ん中、ELLEGARDENをナツとミオのふたりで深掘り。今回から声を調整して、ナツは左寄り・ミオは右寄りに聞こえるようにしました。\n\n今日の一枚：ELLEGARDEN『ELEVEN FIRE CRACKERS』（2006年）\nApple Music：https://music.apple.com/jp/album/eleven-fire-crackers/507401772\n\n千葉県市川市出身の4人組による5枚目のアルバム。オリコン・アルバムチャートで初の1位を獲得し、59週ランクイン。2008年の活動休止前、最後のオリジナルアルバム。全11曲。\nおすすめ：「Fire Cracker」「Gunpowder Valentine」「Salamander」「高架線」\n\n感想はラジオネームを添えて送ってね。番組で読み上げて、次の選曲に活かします。\n\n出演：ナツ（MC）・ミオ（アシスタント）\n\n音声：Google Gemini（AI生成）\n\n音声：VOICEVOX:No.7",
+    "file": "20261219-030.mp3",
+    "bytes": 8354630,
+    "duration": 522,
+    "pub_date": "2026-12-19T07:03:03+09:00",
+    "guid": "music-fm-0030-2026-12-19"
+  },
+  {
     "number": 29,
     "title": "第29回 Hi-STANDARD『ANGRY FIST』",
     "description": "音楽の発掘FM、第29回。今日から番組がリニューアル！MCのナツとアシスタントのミオ、ふたりでじっくり深掘りする約10分の番組になりました。初回は、きみの好きのど真ん中、Hi-STANDARD。\n\n今日の一枚：Hi-STANDARD『ANGRY FIST』（1997年）\nApple Music：https://music.apple.com/jp/album/angry-fist/1506725754\n\n2枚目のフルアルバム。サンフランシスコのMotor Studioで録音、プロデュースはRyan Greene（第24回 Lagwagon『Hoss』と同じ）とHi-STANDARD。北米ではFat Wreck Chordsからリリース。全15曲。\nおすすめ：「START TODAY」「FIGHTING FISTS, ANGRY SOUL」「HAVE YOU EVER SEEN THE RAIN」\n\n感想はラジオネームを添えて送ってね。番組で読み上げて、次の選曲に活かします。\n\n出演：ナツ（MC）・ミオ（アシスタント）\n\n音声：Google Gemini（AI生成）\n\n音声：VOICEVOX:No.7",
@@ -288,15 +298,5 @@
     "duration": 145,
     "pub_date": "2026-11-20T13:14:14+09:00",
     "guid": "music-fm-0001-2026-11-20"
-  },
-  {
-    "number": 0,
-    "title": "第0回（パイロット）Northern19『Everlasting』",
-    "description": "音楽の発掘FM、第0回（パイロット版）。番組のルール紹介と、記念すべき最初の一枚。\n\n今日の一枚：Northern19『Everlasting』\nApple Music：https://music.apple.com/jp/album/everlasting/293219594\n\n疾走するビートに哀愁メロディ。エルレやハイスタの切なさ・疾走感が好きな人に。\nおすすめ：「THE NIGHT WITHOUT A STAR」「BY MY HAND, AND MY HEART」\n\n音声：VOICEVOX:春日部つむぎ",
-    "file": "20261120-000.mp3",
-    "bytes": 1948570,
-    "duration": 162,
-    "pub_date": "2026-11-20T13:00:54+09:00",
-    "guid": "music-fm-0000-2026-11-20"
   }
 ]

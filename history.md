@@ -46,3 +46,4 @@
 | 29 | 2026-12-18 | Hi-STANDARD | ANGRY FIST | https://music.apple.com/jp/album/angry-fist/1506725754 |
 | 30 | 2026-12-19 | ELLEGARDEN | ELEVEN FIRE CRACKERS | https://music.apple.com/jp/album/eleven-fire-crackers/507401772 |
 | 31 | 2026-12-20 | Green Day | Dookie | https://music.apple.com/jp/album/dookie/1160081985 |
+| 32 | 2026-12-21 | 羊文学 | POWERS | https://music.apple.com/jp/album/powers/1538705662 |

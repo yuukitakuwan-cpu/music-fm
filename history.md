@@ -47,3 +47,4 @@
 | 30 | 2026-12-19 | ELLEGARDEN | ELEVEN FIRE CRACKERS | https://music.apple.com/jp/album/eleven-fire-crackers/507401772 |
 | 31 | 2026-12-20 | Green Day | Dookie | https://music.apple.com/jp/album/dookie/1160081985 |
 | 32 | 2026-12-21 | 羊文学 | POWERS | https://music.apple.com/jp/album/powers/1538705662 |
+| 33 | 2026-12-22 | No Use for a Name | Hard Rock Bottom | https://music.apple.com/jp/album/hard-rock-bottom/291691429 |

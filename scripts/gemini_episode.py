@@ -435,16 +435,20 @@ def cmd_voice(a):
         cache = os.path.join(CACHE, n, key + ".pcm")
         if os.path.exists(cache):
             return open(cache, "rb").read(), "gemini"
-        try:
-            pcm = trim_silence(gemini_tts_line(ln["text"], voice[ln["speaker"]]))
-            open(cache, "wb").write(pcm)
-            return pcm, "gemini"
-        except Exception as e:
-            if not a.allow_fallback:
-                raise
-            print(f"\n[gemini] TTS failed ({str(e)[:120]}); VOICEVOX for: {ln['text'][:20]}", file=sys.stderr)
-            spk = G.get("fallback_mc_speaker", 29) if ln["speaker"] == mc else G.get("fallback_assistant_speaker", 14)
-            return voicevox_line(ln["text"], spk), "voicevox"
+        err = None
+        for attempt in range(3):  # 「音声なし」などの一時的な失敗もあるので、何度か取り直してから予備に回す
+            try:
+                pcm = trim_silence(gemini_tts_line(ln["text"], voice[ln["speaker"]]))
+                open(cache, "wb").write(pcm)
+                return pcm, "gemini"
+            except Exception as e:
+                err = e
+                time.sleep(5 * (attempt + 1))
+        if not a.allow_fallback:
+            raise err
+        print(f"\n[gemini] TTS failed ({str(err)[:120]}); VOICEVOX for: {ln['text'][:20]}", file=sys.stderr)
+        spk = G.get("fallback_mc_speaker", 29) if ln["speaker"] == mc else G.get("fallback_assistant_speaker", 14)
+        return voicevox_line(ln["text"], spk), "voicevox"
 
     speech = [l for l in lines if l.get("speaker") != "JINGLE"]
     done = {}

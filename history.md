@@ -49,3 +49,4 @@
 | 32 | 2026-12-21 | 羊文学 | POWERS | https://music.apple.com/jp/album/powers/1538705662 |
 | 33 | 2026-12-22 | No Use for a Name | Hard Rock Bottom | https://music.apple.com/jp/album/hard-rock-bottom/291691429 |
 | 34 | 2026-12-23 | Vince Guaraldi Trio（冒険回） | A Charlie Brown Christmas | https://music.apple.com/jp/album/a-charlie-brown-christmas-original-1965-tv/1650319526 |
+| 35 | 2026-12-24 | GOING STEADY | さくらの唄 | https://music.apple.com/jp/album/sakurano-uta/366267328 |

@@ -51,3 +51,4 @@
 | 34 | 2026-12-23 | Vince Guaraldi Trio（冒険回） | A Charlie Brown Christmas | https://music.apple.com/jp/album/a-charlie-brown-christmas-original-1965-tv/1650319526 |
 | 35 | 2026-12-24 | GOING STEADY | さくらの唄 | https://music.apple.com/jp/album/sakurano-uta/366267328 |
 | 36 | 2026-12-25 | Yellowcard | Ocean Avenue | https://music.apple.com/jp/album/ocean-avenue/725821947 |
+| 37 | 2026-12-26 | JUDY AND MARY | THE POWER SOURCE | https://music.apple.com/jp/album/the-power-source/1536208503 |

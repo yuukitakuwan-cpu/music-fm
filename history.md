@@ -52,3 +52,4 @@
 | 35 | 2026-12-24 | GOING STEADY | さくらの唄 | https://music.apple.com/jp/album/sakurano-uta/366267328 |
 | 36 | 2026-12-25 | Yellowcard | Ocean Avenue | https://music.apple.com/jp/album/ocean-avenue/725821947 |
 | 37 | 2026-12-26 | JUDY AND MARY | THE POWER SOURCE | https://music.apple.com/jp/album/the-power-source/1536208503 |
+| 38 | 2026-12-27 | WANIMA | Are You Coming? | https://music.apple.com/jp/album/are-you-coming/1718755847 |

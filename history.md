@@ -54,3 +54,4 @@
 | 37 | 2026-12-26 | JUDY AND MARY | THE POWER SOURCE | https://music.apple.com/jp/album/the-power-source/1536208503 |
 | 38 | 2026-12-27 | WANIMA | Are You Coming? | https://music.apple.com/jp/album/are-you-coming/1718755847 |
 | 39 | 2026-12-28 | New Found Glory | Sticks and Stones | https://music.apple.com/jp/album/sticks-and-stones/1473976075 |
+| 40 | 2026-12-29 | ORANGE RANGE | musiQ | https://music.apple.com/jp/album/musiq/1537381284 |

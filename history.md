@@ -56,3 +56,4 @@
 | 39 | 2026-12-28 | New Found Glory | Sticks and Stones | https://music.apple.com/jp/album/sticks-and-stones/1473976075 |
 | 40 | 2026-12-29 | ORANGE RANGE | musiQ | https://music.apple.com/jp/album/musiq/1537381284 |
 | 41 | 2026-12-30 | くるり | さよならストレンジャー | https://music.apple.com/jp/album/sayonara-stranger-goodbye-stranger/105030215 |
+| 42 | 2026-12-31 | サカナクション | シンシロ | https://music.apple.com/jp/album/shin-shiro/301383373 |

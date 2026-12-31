@@ -57,3 +57,4 @@
 | 40 | 2026-12-29 | ORANGE RANGE | musiQ | https://music.apple.com/jp/album/musiq/1537381284 |
 | 41 | 2026-12-30 | くるり | さよならストレンジャー | https://music.apple.com/jp/album/sayonara-stranger-goodbye-stranger/105030215 |
 | 42 | 2026-12-31 | サカナクション | シンシロ | https://music.apple.com/jp/album/shin-shiro/301383373 |
+| 43 | 2027-01-01 | YELLOW MAGIC ORCHESTRA（冒険回） | SOLID STATE SURVIVOR | https://music.apple.com/jp/album/1536757049 |

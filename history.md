@@ -58,3 +58,4 @@
 | 41 | 2026-12-30 | くるり | さよならストレンジャー | https://music.apple.com/jp/album/sayonara-stranger-goodbye-stranger/105030215 |
 | 42 | 2026-12-31 | サカナクション | シンシロ | https://music.apple.com/jp/album/shin-shiro/301383373 |
 | 43 | 2027-01-01 | YELLOW MAGIC ORCHESTRA（冒険回） | SOLID STATE SURVIVOR | https://music.apple.com/jp/album/1536757049 |
+| 44 | 2027-01-02 | The Ataris | So Long, Astoria | https://music.apple.com/jp/album/so-long-astoria/197887813 |
